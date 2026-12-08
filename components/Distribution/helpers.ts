@@ -30,6 +30,8 @@ export const EMPTY_DATA: DistData = {
   totalOutlets:               0,
   achievementSalesmanProduct: [],
   consecutiveStreak:          [],
+  noRepeatStreak:             [],
+  noRepeatWeekly:             [],
   filterOptions:              EMPTY_FILTER_OPTIONS,
 };
 
@@ -122,6 +124,22 @@ export function normalizeResponse(raw: any): DistData {
     minggu_awal:            Number(r.minggu_awal            ?? 0),
     minggu_akhir:           Number(r.minggu_akhir           ?? 0),
     daftar_minggu:          String(r.daftar_minggu          ?? ''),
+  }));
+  raw.noRepeatStreak = (raw.noRepeatStreak ?? []).map((r: any) => ({
+    ...r,
+    jumlah_minggu_berturut: Number(r.jumlah_minggu_berturut ?? 0),
+    minggu_awal:            Number(r.minggu_awal            ?? 0),
+    minggu_akhir:           Number(r.minggu_akhir           ?? 0),
+    daftar_minggu:          String(r.daftar_minggu          ?? ''),
+  }));
+  // Status mingguan customer × produk (untuk simbol ✓ / • / – di tabel Non Repeat).
+  // Aman kalau server belum mengirim field ini: hasilnya array kosong.
+  raw.noRepeatWeekly = (raw.noRepeatWeekly ?? []).map((r: any) => ({
+    customer_id: String(r.customer_id ?? ''),
+    product:     String(r.product     ?? ''),
+    week_num:    Number(r.week_num    ?? 0),
+    plan:        parseFloat(r.plan    ?? 0),
+    ec:          parseFloat(r.ec      ?? 0),
   }));
   raw.filterOptions = {
     outlets:   raw.filterOptions?.outlets   ?? [],

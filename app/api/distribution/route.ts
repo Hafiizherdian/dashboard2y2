@@ -259,7 +259,7 @@ export async function GET(request: NextRequest) {
       // WHERE khusus opsi dropdown: hanya area + RBAC (tanpa parameter)
       const whereAreaOnly = ['1=1', ...areaConditions].join(' AND ');
 
-      log('[GET] running queries in parallel...', { queryCount: 12 });
+      log('[GET] running queries in parallel...', { queryCount: 13 });
       const parallelStart = Date.now();
 
       const [
@@ -275,6 +275,7 @@ export async function GET(request: NextRequest) {
         achSalesmanProductQ,
         streakQ,
         filterOptionsQ,
+        noRepeatQ,
       ] = await Promise.all([
 
         timedQuery('achievementSalesman')(`
@@ -478,6 +479,53 @@ export async function GET(request: NextRequest) {
           FROM distribution_records
           WHERE ${whereAreaOnly}
         `),
+
+        // No Repeat Order: minggu ber-Plan tanpa EC, berturut-turut.
+        // Minggu yang ada EC memutus streak. Selisih antar minggu <= 2 masih
+        // dianggap berturut-turut (sama seperti Repeat Order).
+        timedQuery('noRepeatStreak')(`
+        WITH weekly AS (
+          SELECT area, salesman, customer_id, outlet, outlet_type, product, week_num,
+            COALESCE(BOOL_OR(ec >= 1), false) AS ordered
+          FROM distribution_records
+          WHERE ${where}
+            AND outlet IS NOT NULL
+          GROUP BY area, salesman, customer_id, outlet, outlet_type, product, week_num
+          HAVING BOOL_OR(plan >= 1) OR BOOL_OR(ec >= 1)
+        ),
+        flagged AS (
+          SELECT *,
+            LAG(week_num) OVER w AS prev_week,
+            LAG(ordered)  OVER w AS prev_ordered
+          FROM weekly
+          WINDOW w AS (
+            PARTITION BY area, salesman, customer_id, outlet, outlet_type, product
+            ORDER BY week_num
+          )
+        ),
+        grouped AS (
+          SELECT *,
+            SUM(CASE WHEN prev_week IS NULL
+                       OR week_num - prev_week > 2
+                       OR ordered <> prev_ordered
+                     THEN 1 ELSE 0 END) OVER (
+              PARTITION BY area, salesman, customer_id, outlet, outlet_type, product
+              ORDER BY week_num
+            ) AS grp
+          FROM flagged
+        )
+        SELECT
+          area, salesman, customer_id, outlet, outlet_type, product,
+          COUNT(*)::int       AS jumlah_minggu_berturut,
+          MIN(week_num)       AS minggu_awal,
+          MAX(week_num)       AS minggu_akhir,
+          STRING_AGG(week_num::text, ', ' ORDER BY week_num) AS daftar_minggu
+        FROM grouped
+        WHERE NOT ordered
+        GROUP BY area, salesman, customer_id, outlet, outlet_type, product, grp
+        HAVING COUNT(*) >= 4
+        ORDER BY jumlah_minggu_berturut DESC, area, salesman, outlet, outlet_type, product
+        `, params),
       ]);
 
       const parallelMs = Date.now() - parallelStart;
@@ -510,6 +558,7 @@ export async function GET(request: NextRequest) {
         outletCountByTypeSalesman:  outletCountByTypeSalesmanQ.rows,
         achievementSalesmanProduct: achSalesmanProductQ.rows,
         consecutiveStreak:          streakQ.rows,
+        noRepeatStreak:             noRepeatQ.rows,
         filterOptions,
       };
 

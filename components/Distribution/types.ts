@@ -81,6 +81,16 @@ export interface StreakRow {
   minggu_akhir:           number;
   daftar_minggu:          string;
 }
+
+// Status mingguan per customer × produk. Dipakai tabel Non Repeat untuk membedakan
+// "ada order (EC)" / "plan tanpa EC tapi streak pendek" / "tidak ada plan".
+export interface WeeklyStatusRow {
+  customer_id: string;
+  product:     string;
+  week_num:    number;
+  plan:        number;
+  ec:          number;
+}
 export interface Summary {
   total_plan:          number;
   total_actual:        number;
@@ -116,6 +126,8 @@ export interface DistData {
   totalOutlets:                 number;
   achievementSalesmanProduct:   AchSalesmanProductRow[];
   consecutiveStreak:            StreakRow[];
+  noRepeatStreak:               StreakRow[];
+  noRepeatWeekly:               WeeklyStatusRow[];
   filterOptions?:               FilterOptions;
 }
 

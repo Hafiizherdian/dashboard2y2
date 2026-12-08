@@ -8,6 +8,7 @@ import AchievementContent from './AchievementContent';
 import TrendContent from './TrendContent';
 import CoverageContent from './Outlet';
 import StreakContent from './RepeatOrder';
+import NonRepeatContent from './NonRepeatOrder';
 import type { DistData, Theme } from './types';
 
 export default function DistributionTabs({
@@ -25,6 +26,9 @@ export default function DistributionTabs({
 }) {
   const t = tk[theme];
   const [tabValue, setTabValue] = useState(0);
+  // Slot di kanan tab bar untuk tombol aksi milik tab aktif (saat ini: export Non Repeat).
+  // Pakai state (bukan useRef) supaya komponen anak ikut render ulang begitu elemennya tersedia.
+  const [actionSlot, setActionSlot] = useState<HTMLDivElement | null>(null);
 
   const tabs = [
     { label: 'Achievement Salesman x Produk', icon: BookUser,              color: t.tableHeadText, content: <AchievementSalesmanProductContent data={data} theme={theme} salesmanFilter={salesmanFilter} /> },
@@ -32,11 +36,12 @@ export default function DistributionTabs({
     { label: 'Trend Mingguan',                icon: ChartColumnIncreasing, color: t.tableHeadText, content: <TrendContent       data={data} theme={theme} /> },
     { label: 'Outlet',                        icon: Store,                 color: t.tableHeadText, content: <CoverageContent    data={data} theme={theme} salesmanFilter={salesmanFilter} /> },
     { label: 'Repeat Order',                  icon: Store,                 color: t.tableHeadText, content: <StreakContent      data={data} theme={theme} weekStart={weekStart} weekEnd={weekEnd} salesmanFilter={salesmanFilter} /> },
+    { label: 'Non Repeat Order',              icon: Store,                 color: t.tableHeadText, content: <NonRepeatContent   data={data} theme={theme} weekStart={weekStart} weekEnd={weekEnd} salesmanFilter={salesmanFilter} exportTarget={actionSlot} /> },
   ];
 
   return (
     <div style={{ width: '100%', background: t.cardBg, border: `1px solid ${t.borderCard}`, borderRadius: 12, overflow: 'hidden' }}>
-      <div style={{ display: 'flex', borderBottom: `1px solid ${t.border}`, background: t.tableHeadBg, overflowX: 'auto', position: 'sticky', top: 0, zIndex: 40 }}>
+      <div style={{ display: 'flex', alignItems: 'center', borderBottom: `1px solid ${t.border}`, background: t.tableHeadBg, overflowX: 'auto', position: 'sticky', top: 0, zIndex: 40 }}>
         {tabs.map((tab, i) => {
           const Icon     = tab.icon;
           const isActive = tabValue === i;
@@ -66,6 +71,16 @@ export default function DistributionTabs({
             </button>
           );
         })}
+
+        {/* Slot tombol aksi tab aktif. Menempel di kanan; tetap terlihat walau tab bar di-scroll horizontal. */}
+        <div
+          ref={setActionSlot}
+          style={{
+            marginLeft: 'auto', display: 'flex', alignItems: 'center',
+            padding: '0 12px', flexShrink: 0,
+            position: 'sticky', right: 0, background: t.tableHeadBg,
+          }}
+        />
       </div>
       <div style={{ padding: 16 }}>
         {tabs[tabValue].content}
