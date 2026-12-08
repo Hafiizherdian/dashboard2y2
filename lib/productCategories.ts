@@ -112,7 +112,7 @@ export const defaultProductFactories: ProductFactoryMapping = {
   'TALI ROSO SEJATI 16 K': 'PR. GANESHA PUTRA PRIMA',
   'ON WHITE 20 F': 'PT. CAKRA GUNA CIPTA',
   'SHUANG LONG 20 F': 'PT. CAKRA GUNA CIPTA',
-  'MAXCHA FRESH 12 K': 'LJA'
+  'MAXCHA FRESH 12 K': 'Lembang Jaya Anugerah'
 };
 
 // Default product category mapping
