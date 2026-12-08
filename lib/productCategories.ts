@@ -73,6 +73,7 @@ export const defaultProductFactories: ProductFactoryMapping = {
   'N-30 MILD SR 16 FILTER': 'PT. KARYA TAJINAN PRIMA',
   'NAVAJO 16 F': 'PT. KARYA TAJINAN PRIMA',
   'ON LINE ES TELER 16 F': 'PT. KARYA TAJINAN PRIMA',
+  'ON LINE FRESH GRAPE 12 F': 'PT. KARYA TAJINAN PRIMA',
   'ON LINE FRESH GRAPE 16 F': 'PT. KARYA TAJINAN PRIMA',
   'ON LINE FRESH GRAPE 20 F': 'PT. KARYA TAJINAN PRIMA',
   'ON LINE PINEAPPLE 16 F': 'PT. KARYA TAJINAN PRIMA',
@@ -110,7 +111,8 @@ export const defaultProductFactories: ProductFactoryMapping = {
   'TALI ROSO SEJATI 12 K': 'PR. GANESHA PUTRA PRIMA',
   'TALI ROSO SEJATI 16 K': 'PR. GANESHA PUTRA PRIMA',
   'ON WHITE 20 F': 'PT. CAKRA GUNA CIPTA',
-  'SHUANG LONG 20 F': 'PT. CAKRA GUNA CIPTA'
+  'SHUANG LONG 20 F': 'PT. CAKRA GUNA CIPTA',
+  'MAXCHA FRESH 12 K': 'LJA'
 };
 
 // Default product category mapping
@@ -163,6 +165,7 @@ export const defaultProductCategories: ProductCategoryMapping = {
   'ON 20 F': 'SKMM',
   'NAVAJO 16 F': 'SKMM',
   'ON LINE ES TELER 16 F': 'SKMM',
+  'ON LINE FRESH GRAPE 12 F': 'SKMM',
   'ON LINE FRESH GRAPE 16 F': 'SKMM',
   'ON LINE FRESH GRAPE 20 F': 'SKMM',
   'ON LINE PINEAPPLE 16 F': 'SKMM',
@@ -203,6 +206,7 @@ export const defaultProductCategories: ProductCategoryMapping = {
   'RAGA 12 K': 'SKT',
   'TALI ROSO SEJATI 12 K': 'SKT',
   'TALI ROSO SEJATI 16 K': 'SKT',
+  'MAXCHA FRESH 12 K' : 'SKT',
 
   // SPM (Sigaret Putih Mesin)
   'ON WHITE 20 F': 'SPM',
@@ -257,6 +261,7 @@ export const defaultProductStickMapping: ProductStickMapping = {
   'N-30 MILD SR 16 FILTER': 16,
   'NAVAJO 16 F': 16,
   'ON LINE ES TELER 16 F': 16,
+  'ON LINE FRESH GRAPE 12 F': 12,
   'ON LINE FRESH GRAPE 16 F': 16,
   'ON LINE FRESH GRAPE 20 F': 20,
   'ON LINE PINEAPPLE 16 F': 16,
@@ -294,7 +299,8 @@ export const defaultProductStickMapping: ProductStickMapping = {
   'TALI ROSO SEJATI 12 K': 12,
   'TALI ROSO SEJATI 16 K': 16,
   'ON WHITE 20 F': 20,
-  'SHUANG LONG 20 F': 20
+  'SHUANG LONG 20 F': 20,
+  'MAXCHA FRESH 12 K': 12
 };
 
 /**
@@ -353,6 +359,7 @@ export const defaultProductUnitMapping: ProductUnitMapping = {
   'N-30 MILD SR 16 FILTER': { stickPerPack: 16, packPerSlop: 10, slopPerBal: 10, balPerDos: 6 },
   'NAVAJO 16 F': { stickPerPack: 16, packPerSlop: 10, slopPerBal: 10, balPerDos: 6 },
   'ON LINE ES TELER 16 F': { stickPerPack: 16, packPerSlop: 10, slopPerBal: 10, balPerDos: 6 },
+  'ON LINE FRESH GRAPE 12 F': {stickPerPack:12, packPerSlop:10, slopPerBal: 20, balPerDos: 4},
   'ON LINE FRESH GRAPE 16 F': { stickPerPack: 16, packPerSlop: 10, slopPerBal: 10, balPerDos: 6 },
   'ON LINE FRESH GRAPE 20 F': { stickPerPack: 20, packPerSlop: 10, slopPerBal: 10, balPerDos: 6 },
   'ON LINE PINEAPPLE 16 F': { stickPerPack: 16, packPerSlop: 10, slopPerBal: 10, balPerDos: 6 },
@@ -390,7 +397,8 @@ export const defaultProductUnitMapping: ProductUnitMapping = {
   'TALI ROSO SEJATI 12 K': { stickPerPack: 12, packPerSlop: 10, slopPerBal: 20, balPerDos: 4 },
   'TALI ROSO SEJATI 16 K': { stickPerPack: 16, packPerSlop: 10, slopPerBal: 10, balPerDos: 6 },
   'ON WHITE 20 F': { stickPerPack: 20, packPerSlop: 10, slopPerBal: 10, balPerDos: 6 },
-  'SHUANG LONG 20 F': { stickPerPack: 20, packPerSlop: 10, slopPerBal: 10, balPerDos: 6 }
+  'SHUANG LONG 20 F': { stickPerPack: 20, packPerSlop: 10, slopPerBal: 10, balPerDos: 6 },
+  'MAXCHA FRESH 12 K': { stickPerPack: 12, packPerSlop: 10, slopPerBal: 20, balPerDos: 4}
 };
 
 /**
