@@ -69,36 +69,29 @@ export async function GET(request: NextRequest) {
       }
 
       // Area-based filtering & target resolution per role
-      if (user.role === 'root') {
-        if (regionalAreaIds) {
-          // Root pilih regional → filter ke area-area anggotanya
-          filters.allowedAreas = regionalAreaIds;
-        }
-        // Root tanpa area/regional filter → resolveTargetAreas() di databasev2 fetch semua area dari DB otomatis
-      } else if (user.allowed_areas && user.allowed_areas.length > 0) {
-        if (regionalAreaIds) {
-          // Non-root pilih regional → irisan dengan allowed_areas dia (defense in depth, frontend juga sudah filter regional yang bisa dipilih)
-          const intersect = regionalAreaIds.filter(id => user.allowed_areas.includes(id));
-          if (intersect.length === 0) {
-            return NextResponse.json(
-              { success: false, error: 'Anda tidak memiliki akses ke regional ini' },
-              { status: 403 },
-            );
-          }
-          filters.allowedAreas = intersect;
-        } else if (filters.area) {
-          if (!user.allowed_areas.includes(filters.area)) {
-            return NextResponse.json(
-              { success: false, error: 'Anda tidak memiliki akses ke area ini' },
-              { status: 403 },
-            );
-          }
-        } else {
-          filters.allowedAreas = user.allowed_areas;
-        }
-      } else {
-        filters.allowedAreas = [];
+      const isRoot = user.role === 'root';
+      const userAreas: string[] = user.allowed_areas ?? [];
+      const deny = (error: string) =>
+        NextResponse.json({ success: false, error }, { status: 403 });
+
+      if (!isRoot && userAreas.length === 0) {
+        return deny('Akun Anda belum memiliki akses area');
       }
+      if (!isRoot && filters.area && !userAreas.includes(filters.area)) {
+        return deny('Anda tidak memiliki akses ke area ini');
+      }
+
+      if (regionalAreaIds) {
+        const scope = isRoot
+          ? regionalAreaIds
+          : regionalAreaIds.filter(id => userAreas.includes(id));
+        if (scope.length === 0) return deny('Tidak ada area yang bisa diakses di regional ini');
+        delete filters.area;          // regional diprioritaskan
+        filters.allowedAreas = scope;
+      } else if (!isRoot && !filters.area) {
+        filters.allowedAreas = userAreas;   // "Semua Area" = semua milik user
+      }
+      // root tanpa filter: tidak dibatasi
 
       // Cek cache dulu sebelum sentuh DB.
       // allowedAreas, outletOnly, dan filter outlet ikut masuk cache key supaya hasil outlet terfilter tidak tertukar dengan hasil lain.

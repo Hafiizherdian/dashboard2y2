@@ -14,21 +14,10 @@ import {
   TargetQueriesResult,
 } from './types';
 
-// ─── Query area targets ───────────────────────────────────────────────────────
-export async function queryAreaTargets(areaId: string): Promise<{ [key: string]: number }> {
-  const client = await pool.connect();
-  try {
-    const result = await client.query(
-      `SELECT quarterly_targets FROM areas WHERE id = $1 LIMIT 1`,
-      [areaId]
-    );
-    if (result.rows.length > 0 && result.rows[0].quarterly_targets) {
-      return result.rows[0].quarterly_targets as { [key: string]: number };
-    }
-    return {};
-  } finally {
-    client.release();
-  }
+// Query area targets
+// Tabel `areas` tidak ada; target diambil dari target_data
+export async function queryAreaTargets(_areaId: string): Promise<{ [key: string]: number }> {
+  return {};
 }
 
 export async function queryProductTargets(
@@ -128,7 +117,7 @@ export async function queryProductQuarterTargets(
   }
 }
 
-// ─── v9: Resolve area IDs untuk target query ─────────────────────────────────
+// v9: Resolve area IDs untuk target query
 export async function resolveTargetAreas(
   areaId?:       string,
   allowedAreas?: string[],
@@ -139,10 +128,24 @@ export async function resolveTargetAreas(
   if (allowedAreas && allowedAreas.length > 0) {
     return allowedAreas;
   }
-  const client = await pool.connect();
+    const client = await pool.connect();
   try {
-    const res = await client.query<{ id: string }>(`SELECT id FROM areas ORDER BY id`);
-    const ids  = res.rows.map(r => r.id);
+    // Sumber yang sama dengan /api/areas
+    let res = await client.query<{ id: string }>(
+      `SELECT DISTINCT area_id AS id
+         FROM area_overrides
+        WHERE area_id IS NOT NULL
+        ORDER BY id`,
+    );
+    if (res.rows.length === 0) {
+      res = await client.query<{ id: string }>(
+        `SELECT DISTINCT area AS id
+           FROM sales_records
+          WHERE area IS NOT NULL
+          ORDER BY id`,
+      );
+    }
+    const ids = res.rows.map(r => r.id);
     console.log(`[resolveTargetAreas] Root all-area: ${ids.length} area ditemukan`);
     return ids;
   } finally {
@@ -150,7 +153,7 @@ export async function resolveTargetAreas(
   }
 }
 
-// ─── B1-parallel: week×quarter, product×quarter, product×week targets ────────
+// B1-parallel: week×quarter, product×quarter, product×week targets
 // Dipakai di index.ts (processSalesRecords) untuk prefetch target secara
 // paralel dengan streaming sales records, lalu diteruskan ke generateQuarterlyData
 // supaya tidak query dua kali.
@@ -229,8 +232,7 @@ export async function fetchTargetQueriesParallel(
   return Promise.all([weekQuarterPromise, productQuarterPromise, productWeekPromise]);
 }
 
-// ─── Fallback serial fetch (dipakai generateQuarterlyData saat preFetchedTargets
-//     null, mis. dipanggil dari luar alur fetchSalesData utama) ───────────────
+// Fallback serial fetch (dipakai generateQuarterlyData saat preFetchedTargets null, mis. dipanggil dari luar alur fetchSalesData utama)
 export async function fetchTargetQueriesSerial(
   targetAreas: string[],
   year:        number,
